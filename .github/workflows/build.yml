@@ -12,10 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Ekstrak zip
+        run: |
+          unzip -q macro-studio.zip -d src
+          MOD=$(find src -name mod.json -not -path '*/__MACOSX/*' | head -n1)
+          test -n "$MOD" || { echo "mod.json tidak ada di dalam zip"; exit 1; }
+          echo "MOD_DIR=$(dirname "$MOD")" >> "$GITHUB_ENV"
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
           target: ${{ matrix.target }}
+          path: ${{ env.MOD_DIR }}
   package:
     needs: build
     runs-on: ubuntu-latest
