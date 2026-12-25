@@ -12,12 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ekstrak zip
+      - name: Ekstrak dan perbaiki
         run: |
           unzip -q macro-studio.zip -d src
           MOD=$(find src -name mod.json -not -path '*/__MACOSX/*' | head -n1)
           test -n "$MOD" || { echo "mod.json tidak ada di dalam zip"; exit 1; }
-          echo "MOD_DIR=$(dirname "$MOD")" >> "$GITHUB_ENV"
+          DIR=$(dirname "$MOD")
+          sed -i -E 's/,[[:space:]]*bool[[:space:]]+useReplay//; s/level,[[:space:]]*useReplay,/level,/' "$DIR/src/Hooks.cpp"
+          echo "MOD_DIR=$DIR" >> "$GITHUB_ENV"
       - uses: geode-sdk/build-geode-mod@main
         with:
           combine: true
